@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "moon-day", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 5173 },
+    { "name": "emulators", "runtimeExecutable": "npm", "runtimeArgs": ["run", "emulators"], "port": 9099 },
+    { "name": "web-emulator", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:emu"], "port": 5173 }
+  ]
+}

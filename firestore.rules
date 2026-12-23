@@ -1,0 +1,37 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Mỗi người chỉ đọc và sửa được dữ liệu của chính mình.
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isDate(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function validSettings(d) {
+      return d.keys().hasOnly(['nickname', 'cycleLength', 'periodLength'])
+        && d.nickname is string && d.nickname.size() <= 40
+        && d.cycleLength is int && d.cycleLength >= 15 && d.cycleLength <= 60
+        && d.periodLength is int && d.periodLength >= 1 && d.periodLength <= 14;
+    }
+
+    function validPeriod(d, id) {
+      return d.keys().hasOnly(['start', 'end'])
+        && isDate(d.start) && d.start == id
+        && (d.end == null || (isDate(d.end) && d.end >= d.start));
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validSettings(request.resource.data);
+
+      match /periods/{periodId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validPeriod(request.resource.data, periodId);
+      }
+    }
+  }
+}
